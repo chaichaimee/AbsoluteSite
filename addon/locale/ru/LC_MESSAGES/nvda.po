@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: AbsoluteSite 2026.11.0\n"
+"Project-Id-Version: AbsoluteSite 2027.1.0\n"
 "Report-Msgid-Bugs-To: chaicm75@gmail.com\n"
-"POT-Creation-Date: 2026-10-29 15:53+0700\n"
+"POT-Creation-Date: 2026-12-21 15:20+0700\n"
 "PO-Revision-Date: \n"
 "Last-Translator: chaiBot and Malee Yamazaki\n"
 "Language-Team: Russian\n"
@@ -12,116 +12,96 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: ChaiBot Addon\n"
 
-#: gui.py:278
-#: gui.py:387
-#: gui.py:697
+#: gui.py:874
 msgid "&Add Category"
 msgstr "Доба&вить категорию"
 
-#: gui.py:275
+#: gui.py:327
 msgid "&Add Site"
 msgstr "Доба&вить сайт"
 
-#: gui.py:715
-#: gui.py:964
+#: gui.py:892
+#: gui.py:1223
 msgid "&Cancel"
 msgstr "От&мена"
 
-#: gui.py:881
+#: gui.py:1109
 msgid "&Clear"
 msgstr "О&чистить"
 
-#: gui.py:475
-msgid "&Delete"
-msgstr "&Удалить"
-
-#: gui.py:389
-msgid "&Delete Category"
-msgstr "Уда&лить категорию"
-
-#: gui.py:277
+#: gui.py:329
 msgid "&Delete Site"
 msgstr "Уда&лить сайт"
 
-#: gui.py:474
-msgid "&Edit"
-msgstr "&Редактировать"
-
-#: gui.py:279
-#: gui.py:388
-msgid "&Edit Category"
-msgstr "Редакти&ровать категорию"
-
-#: gui.py:276
+#: gui.py:328
 msgid "&Edit Site"
 msgstr "Редакти&ровать сайт"
 
-#: gui.py:495
+#: gui.py:630
 msgid "&Move to category"
 msgstr "Пере&местить в категорию"
 
-#: gui.py:487
+#: gui.py:622
 msgid "&Open with"
 msgstr "Открыть с по&мощью"
 
-#: gui.py:873
-msgid "&Pin"
-msgstr "Закр&епить"
-
-#: gui.py:468
-msgid "&Pin to top"
-msgstr "За&крепить вверху"
-
-#: gui.py:880
-msgid "&Remove from history"
-msgstr "Удалить из ис&тории"
-
-#: gui.py:714
+#: gui.py:891
 msgid "&Save"
 msgstr "&Сохранить"
 
-#: gui.py:963
+#: gui.py:1222
 msgid "&Search"
 msgstr "Пои&ск"
 
-#: gui.py:466
-#: gui.py:873
-msgid "&Unpin"
-msgstr "Откре&пить"
+#: gui.py:315
+msgid "&Sort order:"
+msgstr "&Порядок сортировки:"
 
-#: gui.py:784
+#: gui.py:961
 msgid "A site with this URL already exists in the target category."
 msgstr "Сайт с таким URL уже существует в целевой категории."
 
-#: gui.py:788
+#: gui.py:965
 msgid "A site with this URL already exists in this category."
 msgstr "Сайт с таким URL уже существует в этой категории."
 
 #: __init__.py:23
 #: __init__.py:100
-#: __init__.py:133
-#: gui.py:219
+#: __init__.py:134
+#: gui.py:250
 msgid "Absolute Site"
 msgstr "Абсолютный сайт"
 
-#: gui.py:599
-#: gui.py:752
+#: gui.py:330
+msgid "Add &Category"
+msgstr "Добавить &категорию"
+
+#: gui.py:770
+#: gui.py:929
 msgid "Add Category"
 msgstr "Добавить категорию"
 
-#: gui.py:667
+#: gui.py:519
+msgid "Add Category (Alt+C)"
+msgstr "Добавить категорию (Alt+C)"
+
+#: gui.py:844
 msgid "Add New Site"
 msgstr "Добавить новый сайт"
 
-#: gui.py:590
+#: gui.py:761
 msgid "Are you sure you want to delete '{}'?"
 msgstr "Вы уверены, что хотите удалить «{}»?"
 
-#: gui.py:439
+#: gui.py:571
 msgid "Are you sure you want to delete category '{}' and all its sites?"
 msgstr "Вы уверены, что хотите удалить категорию «{}» и все ее сайты?"
 
-#: gui.py:956
+#: gui.py:316
+msgid "Ascending, a-z"
+msgstr "По возрастанию, a-z"
+
+#: gui.py:1215
 msgid "Browser:"
 msgstr "Браузер:"
 
@@ -129,204 +109,287 @@ msgstr "Браузер:"
 msgid "Cannot capture URL. Make sure you are in a browser."
 msgstr "Не удалось захватить URL. Убедитесь, что вы находитесь в браузере."
 
-#: gui.py:636
+#: gui.py:813
 msgid "Cannot move down."
 msgstr "Невозможно переместить вниз."
 
-#: gui.py:628
+#: gui.py:802
 msgid "Cannot move up."
 msgstr "Невозможно переместить вверх."
 
-#: gui.py:428
+#: gui.py:560
 msgid "Category '{}' already exists or invalid."
 msgstr "Категория «{}» уже существует или недопустима."
 
-#: gui.py:257
+#: gui.py:288
 msgid "Category Browser:"
 msgstr "Обзор категорий:"
 
-#: gui.py:609
+#: gui.py:780
 msgid "Category already exists or invalid."
 msgstr "Категория уже существует или недопустима."
 
-#: gui.py:760
+#: gui.py:937
 msgid "Category already exists."
 msgstr "Категория уже существует."
 
-#: gui.py:414
+#: gui.py:546
 msgid "Category name cannot be empty."
 msgstr "Название категории не может быть пустым."
 
-#: gui.py:260
-#: gui.py:694
+#: gui.py:291
+#: gui.py:871
 msgid "Category:"
 msgstr "Категория:"
 
-#: gui.py:440
-#: gui.py:591
+#: gui.py:572
+#: gui.py:762
 msgid "Confirm Delete"
 msgstr "Подтверждение удаления"
 
-#: gui.py:774
+#: gui.py:431
+msgid "Copy &URL"
+msgstr "Скопировать &URL"
+
+#: gui.py:316
+msgid "Custom order"
+msgstr "Пользовательский порядок"
+
+#: gui.py:610
+msgid "Delete (Alt+D)"
+msgstr "Удалить (Alt+D)"
+
+#: gui.py:521
+msgid "Delete Category"
+msgstr "Удалить категорию"
+
+#: gui.py:316
+msgid "Descending z-a"
+msgstr "По убыванию, z-a"
+
+#: gui.py:951
 msgid "Display name cannot be empty."
 msgstr "Отображаемое имя не может быть пустым."
 
-#: gui.py:702
+#: gui.py:879
 msgid "Display name:"
 msgstr "Отображаемое имя:"
 
-#: gui.py:280
-#: gui.py:817
+#: gui.py:332
+#: gui.py:1009
 msgid "E&xit"
 msgstr "Вы&ход"
 
-#: gui.py:410
+#: gui.py:609
+msgid "Edit (Alt+E)"
+msgstr "Изменить (Alt+E)"
+
+#: gui.py:331
+msgid "Edit Ca&tegory"
+msgstr "Изменить ка&тегорию"
+
+#: gui.py:542
 msgid "Edit Category"
 msgstr "Редактировать категорию"
 
-#: gui.py:667
+#: gui.py:520
+msgid "Edit Category (Alt+T)"
+msgstr "Изменить категорию (Alt+T)"
+
+#: gui.py:844
 msgid "Edit Site"
 msgstr "Редактировать сайт"
 
-#: gui.py:599
-#: gui.py:752
+#: gui.py:770
+#: gui.py:929
 msgid "Enter new category name:"
 msgstr "Введите новое название категории:"
 
-#: gui.py:410
+#: gui.py:542
 msgid "Enter new name for category '{}':"
 msgstr "Введите новое название для категории «{}»:"
 
-#: gui.py:154
-#: gui.py:407
-#: gui.py:414
-#: gui.py:428
-#: gui.py:436
-#: gui.py:450
-#: gui.py:540
-#: gui.py:551
-#: gui.py:559
-#: gui.py:609
-#: gui.py:654
-#: gui.py:760
-#: gui.py:766
-#: gui.py:770
-#: gui.py:774
-#: gui.py:784
-#: gui.py:788
-#: gui.py:857
-#: gui.py:863
-#: gui.py:1002
+#: gui.py:168
+#: gui.py:539
+#: gui.py:546
+#: gui.py:560
+#: gui.py:568
+#: gui.py:582
+#: gui.py:711
+#: gui.py:722
+#: gui.py:730
+#: gui.py:780
+#: gui.py:831
+#: gui.py:937
+#: gui.py:943
+#: gui.py:947
+#: gui.py:951
+#: gui.py:961
+#: gui.py:965
+#: gui.py:1068
+#: gui.py:1074
+#: gui.py:1261
 msgid "Error"
 msgstr "Ошибка"
 
-#: gui.py:450
+#: gui.py:582
 msgid "Failed to delete category."
 msgstr "Не удалось удалить категорию."
 
-#: gui.py:654
+#: gui.py:831
 msgid "Failed to move site. It may already exist in the target category."
 msgstr "Не удалось переместить сайт. Возможно, он уже существует в целевой категории."
 
-#: gui.py:154
+#: gui.py:168
 msgid "Failed to open URL with browser: {}"
 msgstr "Не удалось открыть URL с помощью браузера: {}"
 
-#: gui.py:551
-#: gui.py:863
+#: gui.py:722
+#: gui.py:1074
 msgid "Failed to open URL: {}"
 msgstr "Не удалось открыть URL: {}"
 
-#: gui.py:204
+#: gui.py:218
 msgid "Maximized"
 msgstr "Развернуто"
 
-#: gui.py:802
+#: gui.py:991
 msgid "Most Visited"
 msgstr "Часто посещаемые"
 
-#: gui.py:472
-#: gui.py:876
-msgid "Move &Down"
-msgstr "Переместить в&низ"
+#: gui.py:605
+#: gui.py:1102
+msgid "Move Down (Shift+Down Arrow)"
+msgstr "Переместить вниз (Shift+стрелка вниз)"
 
-#: gui.py:471
-#: gui.py:875
-msgid "Move &Up"
-msgstr "Переместить в&верх"
+#: gui.py:604
+#: gui.py:1101
+msgid "Move Up (Shift+Up Arrow)"
+msgstr "Переместить вверх (Shift+стрелка вверх)"
 
-#: gui.py:266
-#: gui.py:813
+#: gui.py:796
+#: gui.py:807
+msgid "Moving is available only in Custom order."
+msgstr "Перемещение доступно только в пользовательском порядке."
+
+#: gui.py:297
+#: gui.py:1003
 msgid "Name"
 msgstr "Имя"
 
-#: gui.py:485
+#: gui.py:620
 msgid "No browsers found"
 msgstr "Браузеры не найдены"
 
-#: gui.py:407
-#: gui.py:436
+#: gui.py:539
+#: gui.py:568
 msgid "No category selected."
 msgstr "Категория не выбрана."
+
+#: gui.py:1080
+msgid "No pinned sites"
+msgstr "Нет закрепленных сайтов"
 
 #: __init__.py:98
 msgid "Open Absolute Site manager (single tap), Add new site (double tap), or Most Visited (triple tap)"
 msgstr "Открыть менеджер Absolute Site (одиночное нажатие), Добавить новый сайт (двойное нажатие) или Часто посещаемые (тройное нажатие)"
 
-#: gui.py:1002
+#: gui.py:1105
+msgid "Open all (Alt+O)"
+msgstr "Открыть все (Alt+O)"
+
+#: gui.py:600
+#: gui.py:1099
+msgid "Pin (Alt+P)"
+msgstr "Закрепить (Alt+P)"
+
+#: gui.py:1261
 msgid "Please enter a search query."
 msgstr "Пожалуйста, введите поисковый запрос."
 
-#: gui.py:559
+#: gui.py:730
 msgid "Please select a category first."
 msgstr "Сначала выберите категорию."
 
-#: gui.py:766
+#: gui.py:943
 msgid "Please select or add a category."
 msgstr "Пожалуйста, выберите или добавьте категорию."
 
-#: gui.py:949
+#: gui.py:1108
+msgid "Remove from history (Alt+D)"
+msgstr "Удалить из истории (Alt+D)"
+
+#: gui.py:308
+msgid "S&how paths"
+msgstr "П&оказывать пути"
+
+#: gui.py:1208
 msgid "Search query:"
 msgstr "Поисковый запрос:"
 
-#: __init__.py:131
+#: __init__.py:132
 msgid "Search the web via Google"
 msgstr "Поиск в Интернете через Google"
 
-#: gui.py:270
-msgid "Show paths"
-msgstr "Показывать пути"
+#: gui.py:313
+#: gui.py:1007
+msgid "Show Pi&n"
+msgstr "Показать пи&н"
 
-#: gui.py:708
+#: gui.py:663
+#: gui.py:1168
+msgid "Show Pin checked"
+msgstr "Показать пин, отмечено"
+
+#: gui.py:663
+#: gui.py:1168
+msgid "Show Pin not checked"
+msgstr "Показать пин, не отмечено"
+
+#: gui.py:302
+msgid "Site &URL:"
+msgstr "&URL сайта:"
+
+#: gui.py:885
 msgid "Site URL:"
 msgstr "URL сайта:"
 
-#: gui.py:267
+#: gui.py:298
 msgid "URL"
 msgstr "URL"
 
-#: gui.py:770
+#: gui.py:947
 msgid "URL cannot be empty."
 msgstr "URL не может быть пустым."
 
-#: gui.py:149
-#: gui.py:540
-#: gui.py:857
+#: gui.py:439
+msgid "URL copied"
+msgstr "URL скопирован"
+
+#: gui.py:598
+#: gui.py:1099
+msgid "Unpin (Alt+P)"
+msgstr "Открепить (Alt+P)"
+
+#: gui.py:163
+#: gui.py:711
+#: gui.py:1068
 msgid "Unsafe URL scheme blocked."
 msgstr "Небезопасная схема URL заблокирована."
 
-#: gui.py:938
+#: gui.py:1197
 msgid "Web Search"
 msgstr "Поиск в Интернете"
 
-#: gui.py:981
+#: gui.py:1240
 msgid "default"
 msgstr "по умолчанию"
 
-#: gui.py:373
+#: gui.py:385
+#: gui.py:1048
+msgid "pin"
+msgstr "пин"
+
+#: gui.py:505
 msgid "{browser} not found. Opening with default browser instead."
 msgstr "{browser} не найден. Открытие с помощью браузера по умолчанию."
-
-#: gui.py:327
-msgid "{name}; URL: {url}"
-msgstr "{name}; URL: {url}"

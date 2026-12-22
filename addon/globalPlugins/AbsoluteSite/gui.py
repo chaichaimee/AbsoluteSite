@@ -3,6 +3,8 @@
 import wx
 import addonHandler
 import ui
+import api
+from logHandler import log
 import gui as nvdaGui
 import os
 import re
@@ -12,9 +14,21 @@ import urllib.parse
 import threading
 import time
 import ctypes
-from .siteManager import SiteManager
+from .siteManager import SiteManager, SORT_MODES
 
 addonHandler.initTranslation()
+
+# One letter per Alt shortcut, shared by every dialog and context menu label in this file
+SHORTCUT_KEYS = {
+	"pin": "P",
+	"add": "A",
+	"edit": "E",
+	"delete": "D",
+	"addCategory": "C",
+	"editCategory": "T",
+	"showPin": "N",
+	"openAll": "O",
+}
 
 CATEGORY_BROWSER_CHOICES = ["Default", "Brave", "Chrome", "Edge", "Firefox"]
 
@@ -214,6 +228,23 @@ def open_with_default_browser(url):
 		threading.Thread(target=_maximizeLaunchedBrowserWindow, args=(expectedExeName,), daemon=True).start()
 
 
+def bringWindowToFront(window):
+	if window.IsIconized():
+		window.Iconize(False)
+	window.Show()
+	window.Raise()
+	hwnd = window.GetHandle()
+	user32 = ctypes.windll.user32
+	foregroundThread = user32.GetWindowThreadProcessId(user32.GetForegroundWindow(), None)
+	ownThread = ctypes.windll.kernel32.GetCurrentThreadId()
+	attached = bool(foregroundThread and foregroundThread != ownThread and user32.AttachThreadInput(ownThread, foregroundThread, True))
+	try:
+		user32.SetForegroundWindow(hwnd)
+	finally:
+		if attached:
+			user32.AttachThreadInput(ownThread, foregroundThread, False)
+
+
 class MainDialog(wx.Dialog):
 	def __init__(self, parent, manager, mostVisitedManager, selected_category=None):
 		super().__init__(parent, title=_("Absolute Site"), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER | wx.MAXIMIZE_BOX)
@@ -267,16 +298,37 @@ class MainDialog(wx.Dialog):
 		self.siteList.InsertColumn(1, _("URL"), width=400)
 		mainSizer.Add(self.siteList, 1, wx.EXPAND | wx.ALL, 5)
 
-		self.showPathsCheck = wx.CheckBox(self, label=_("Show paths"))
-		self.showPathsCheck.SetValue(False)
-		mainSizer.Add(self.showPathsCheck, 0, wx.ALL, 5)
+		self.urlSizer = wx.BoxSizer(wx.HORIZONTAL)
+		self.urlLabel = wx.StaticText(self, label=_("Site &URL:"))
+		self.urlField = wx.TextCtrl(self)
+		self.urlSizer.Add(self.urlLabel, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 5)
+		self.urlSizer.Add(self.urlField, 1, wx.EXPAND)
+		mainSizer.Add(self.urlSizer, 0, wx.EXPAND | wx.ALL, 5)
+
+		self.showPathsCheck = wx.CheckBox(self, label=_("S&how paths"))
+		showPathsOnOpen = self.manager.get_show_paths()
+		self.showPathsCheck.SetValue(showPathsOnOpen)
+		self.urlLabel.Show(showPathsOnOpen)
+		self.urlField.Show(showPathsOnOpen)
+		self.showPinCheck = wx.CheckBox(self, label=_("Show Pi&n"))
+		self.showPinCheck.SetValue(self.manager.get_show_pin())
+		sortLabel = wx.StaticText(self, label=_("&Sort order:"))
+		sortChoices = [_("Custom order"), _("Ascending, a-z"), _("Descending z-a")]
+		self.sortCombo = wx.ComboBox(self, choices=sortChoices, style=wx.CB_READONLY)
+		self.sortCombo.SetSelection(SORT_MODES.index(self.manager.get_sort_mode()))
+		checkSizer = wx.BoxSizer(wx.HORIZONTAL)
+		checkSizer.Add(self.showPathsCheck, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 15)
+		checkSizer.Add(self.showPinCheck, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 15)
+		checkSizer.Add(sortLabel, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 5)
+		checkSizer.Add(self.sortCombo, 0, wx.ALIGN_CENTER_VERTICAL)
+		mainSizer.Add(checkSizer, 0, wx.ALL, 5)
 
 		btnSizer = wx.BoxSizer(wx.HORIZONTAL)
 		self.addSiteBtn = wx.Button(self, label=_("&Add Site"))
 		self.editBtn = wx.Button(self, label=_("&Edit Site"))
 		self.deleteBtn = wx.Button(self, label=_("&Delete Site"))
-		self.addCategoryBtn = wx.Button(self, label=_("&Add Category"))
-		self.editCategoryBtn = wx.Button(self, label=_("&Edit Category"))
+		self.addCategoryBtn = wx.Button(self, label=_("Add &Category"))
+		self.editCategoryBtn = wx.Button(self, label=_("Edit Ca&tegory"))
 		self.exitBtn = wx.Button(self, wx.ID_CLOSE, label=_("E&xit"))
 
 		btnSizer.Add(self.addSiteBtn, 0, wx.RIGHT, 5)
@@ -298,9 +350,15 @@ class MainDialog(wx.Dialog):
 		self.categoryCombo.Bind(wx.EVT_KEY_DOWN, self.onCategoryKeyDown)
 		self.openWithCombo.Bind(wx.EVT_COMBOBOX, self.onOpenWithComboChange)
 		self.siteList.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.onOpenUrl)
+		self.siteList.Bind(wx.EVT_LIST_ITEM_SELECTED, self.onSiteSelected)
+		self.urlField.Bind(wx.EVT_CONTEXT_MENU, self.onUrlFieldContextMenu)
+		self.urlField.Bind(wx.EVT_KEY_DOWN, self.onUrlFieldKeyDown)
+		self.urlField.Bind(wx.EVT_CHAR, self.onUrlFieldChar)
 		self.siteList.Bind(wx.EVT_CONTEXT_MENU, self.onContextMenu)
 		self.siteList.Bind(wx.EVT_KEY_DOWN, self.onKeyDown)
 		self.showPathsCheck.Bind(wx.EVT_CHECKBOX, self.onShowPathsChanged)
+		self.showPinCheck.Bind(wx.EVT_CHECKBOX, self.onShowPinChanged)
+		self.sortCombo.Bind(wx.EVT_COMBOBOX, self.onSortChanged)
 		self.addSiteBtn.Bind(wx.EVT_BUTTON, self.onAddSite)
 		self.editBtn.Bind(wx.EVT_BUTTON, self.onEdit)
 		self.deleteBtn.Bind(wx.EVT_BUTTON, self.onDelete)
@@ -320,20 +378,65 @@ class MainDialog(wx.Dialog):
 		if not category:
 			return
 		sites = self.manager.get_ordered_sites(category)
-		show_paths = self.showPathsCheck.GetValue()
+		show_pin = self.showPinCheck.GetValue()
 		for i, (name, url) in enumerate(sites):
-			if show_paths:
-				# Wrap the pattern with _() for translation
-				display_text = _("{name}; URL: {url}").format(name=name, url=url)
-				self.siteList.InsertItem(i, display_text)
-			else:
-				self.siteList.InsertItem(i, name)
+			shown_name = name
+			if show_pin and self.manager.is_pinned(category, url):
+				shown_name = f"{name}, {_('pin')}"
+			self.siteList.InsertItem(i, shown_name)
 			self.siteList.SetItemData(i, i)
 		self.current_sites = sites
 		if self.siteList.GetItemCount() > 0:
 			self.siteList.Select(0)
 			self.siteList.Focus(0)
+		self._updateUrlField()
 		self._updateButtons()
+
+	def _updateUrlField(self):
+		site = self._get_selected_site()
+		self.urlField.SetValue(site[1] if site else "")
+
+	def onSiteSelected(self, evt):
+		self._updateUrlField()
+		evt.Skip()
+
+	def onUrlFieldKeyDown(self, evt):
+		self.resetAutoCloseTimer()
+		key = evt.GetKeyCode()
+		if key in (wx.WXK_BACK, wx.WXK_DELETE, wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
+			return
+		if evt.ShiftDown() and key == wx.WXK_INSERT:
+			return
+		if evt.ControlDown() and key in (ord("V"), ord("X"), ord("Z"), ord("Y")):
+			return
+		evt.Skip()
+
+	def onUrlFieldChar(self, evt):
+		code = evt.GetKeyCode()
+		if code in (wx.WXK_TAB, wx.WXK_ESCAPE):
+			evt.Skip()
+			return
+		if evt.ControlDown() and code in (1, 3):
+			evt.Skip()
+			return
+		if code >= 32 or code in (8, 13, 22, 24, 25, 26):
+			return
+		evt.Skip()
+
+	def onUrlFieldContextMenu(self, evt):
+		url = self.urlField.GetValue()
+		if not url:
+			return
+		menu = wx.Menu()
+		copyItem = menu.Append(wx.ID_ANY, _("Copy &URL"))
+		self.Bind(wx.EVT_MENU, lambda e: self._copyUrl(url), copyItem)
+		self.urlField.PopupMenu(menu)
+		menu.Destroy()
+
+	def _copyUrl(self, url):
+		self.resetAutoCloseTimer()
+		if api.copyToClip(url):
+			ui.message(_("URL copied"))
 
 	def _updateButtons(self):
 		has_selection = self.siteList.GetFirstSelected() != -1
@@ -344,7 +447,36 @@ class MainDialog(wx.Dialog):
 
 	def onShowPathsChanged(self, evt):
 		self.resetAutoCloseTimer()
+		showPaths = self.showPathsCheck.GetValue()
+		self.manager.set_show_paths(showPaths)
+		self.urlLabel.Show(showPaths)
+		self.urlField.Show(showPaths)
+		self.Layout()
+		self.Fit()
+		self._updateUrlField()
+		log.debug(f"AbsoluteSite: show paths {showPaths}, url field shown {self.urlField.IsShown()}")
+
+	def onShowPinChanged(self, evt):
+		self.resetAutoCloseTimer()
+		self.manager.set_show_pin(self.showPinCheck.GetValue())
+		site = self._get_selected_site()
 		self._updateSiteList()
+		if site:
+			self._select_site_by_url(site[1])
+
+	def onSortChanged(self, evt):
+		self.resetAutoCloseTimer()
+		idx = self.sortCombo.GetSelection()
+		if idx == wx.NOT_FOUND:
+			return
+		self.manager.set_sort_mode(SORT_MODES[idx])
+		site = self._get_selected_site()
+		self._updateSiteList()
+		if site:
+			self._select_site_by_url(site[1])
+
+	def _canMoveSite(self, category, url):
+		return self.manager.get_sort_mode() == "CUSTOM" or self.manager.is_pinned(category, url)
 
 	def _updateOpenWithCombo(self):
 		category = self.categoryCombo.GetStringSelection()
@@ -384,9 +516,9 @@ class MainDialog(wx.Dialog):
 	def onCategoryContextMenu(self, evt):
 		self.resetAutoCloseTimer()
 		menu = wx.Menu()
-		addItem = menu.Append(wx.ID_ANY, _("&Add Category"))
-		editItem = menu.Append(wx.ID_ANY, _("&Edit Category"))
-		deleteItem = menu.Append(wx.ID_ANY, _("&Delete Category"))
+		addItem = menu.Append(wx.ID_ANY, _("Add Category (Alt+C)"))
+		editItem = menu.Append(wx.ID_ANY, _("Edit Category (Alt+T)"))
+		deleteItem = menu.Append(wx.ID_ANY, _("Delete Category"))
 		self.Bind(wx.EVT_MENU, self.onAddCategory, addItem)
 		self.Bind(wx.EVT_MENU, self.onEditCategory, editItem)
 		self.Bind(wx.EVT_MENU, self.onDeleteCategory, deleteItem)
@@ -463,16 +595,19 @@ class MainDialog(wx.Dialog):
 		menu = wx.Menu()
 
 		if self.manager.is_pinned(category, url):
-			pinLabel = _("&Unpin")
+			pinLabel = _("Unpin (Alt+P)")
 		else:
-			pinLabel = _("&Pin to top")
+			pinLabel = _("Pin (Alt+P)")
 		pinItem = menu.Append(wx.ID_ANY, pinLabel)
 
-		upItem = menu.Append(wx.ID_ANY, _("Move &Up"))
-		downItem = menu.Append(wx.ID_ANY, _("Move &Down"))
+		if self._canMoveSite(category, url):
+			upItem = menu.Append(wx.ID_ANY, _("Move Up (Shift+Up Arrow)"))
+			downItem = menu.Append(wx.ID_ANY, _("Move Down (Shift+Down Arrow)"))
+			self.Bind(wx.EVT_MENU, lambda e: self.onMoveUp(category, url), upItem)
+			self.Bind(wx.EVT_MENU, lambda e: self.onMoveDown(category, url), downItem)
 
-		editItem = menu.Append(wx.ID_ANY, _("&Edit"))
-		deleteItem = menu.Append(wx.ID_ANY, _("&Delete"))
+		editItem = menu.Append(wx.ID_ANY, _("Edit (Alt+E)"))
+		deleteItem = menu.Append(wx.ID_ANY, _("Delete (Alt+D)"))
 
 		menu.AppendSeparator()
 
@@ -495,8 +630,6 @@ class MainDialog(wx.Dialog):
 		moveItem = menu.AppendSubMenu(moveMenu, _("&Move to category"))
 
 		self.Bind(wx.EVT_MENU, lambda e: self.onTogglePin(category, url), pinItem)
-		self.Bind(wx.EVT_MENU, lambda e: self.onMoveUp(category, url), upItem)
-		self.Bind(wx.EVT_MENU, lambda e: self.onMoveDown(category, url), downItem)
 		self.Bind(wx.EVT_MENU, self.onEdit, editItem)
 		self.Bind(wx.EVT_MENU, self.onDelete, deleteItem)
 
@@ -510,17 +643,55 @@ class MainDialog(wx.Dialog):
 
 	def onKeyDown(self, evt):
 		self.resetAutoCloseTimer()
-		if evt.GetKeyCode() == wx.WXK_DELETE:
+		key = evt.GetKeyCode()
+		if key == wx.WXK_DELETE:
 			self.onDelete(None)
+		elif evt.GetModifiers() == wx.MOD_SHIFT and key in (wx.WXK_UP, wx.WXK_DOWN):
+			site = self._get_selected_site()
+			if site:
+				category = self.categoryCombo.GetStringSelection()
+				if key == wx.WXK_UP:
+					self.onMoveUp(category, site[1])
+				else:
+					self.onMoveDown(category, site[1])
 		else:
 			evt.Skip()
 
+	def _toggleShowPin(self):
+		self.showPinCheck.SetValue(not self.showPinCheck.GetValue())
+		self.onShowPinChanged(None)
+		ui.message(_("Show Pin checked") if self.showPinCheck.GetValue() else _("Show Pin not checked"))
+
+	def _pinSelected(self):
+		site = self._get_selected_site()
+		if not site:
+			return
+		self.onTogglePin(self.categoryCombo.GetStringSelection(), site[1])
+
 	def onCharHook(self, evt):
 		self.resetAutoCloseTimer()
-		if evt.GetKeyCode() == wx.WXK_ESCAPE:
+		keyCode = evt.GetKeyCode()
+		if keyCode == wx.WXK_ESCAPE:
 			self.Close()
-		else:
+			return
+		if evt.GetModifiers() != wx.MOD_ALT or not 32 <= keyCode <= 126:
 			evt.Skip()
+			return
+		handlers = {
+			SHORTCUT_KEYS["showPin"]: self._toggleShowPin,
+			SHORTCUT_KEYS["add"]: lambda: self.onAddSite(None),
+			SHORTCUT_KEYS["edit"]: lambda: self.onEdit(None),
+			SHORTCUT_KEYS["delete"]: lambda: self.onDelete(None),
+			SHORTCUT_KEYS["addCategory"]: lambda: self.onAddCategory(None),
+			SHORTCUT_KEYS["editCategory"]: lambda: self.onEditCategory(None),
+		}
+		if wx.Window.FindFocus() is self.siteList:
+			handlers[SHORTCUT_KEYS["pin"]] = self._pinSelected
+		handler = handlers.get(chr(keyCode))
+		if handler is None:
+			evt.Skip()
+			return
+		handler()
 
 	def _get_selected_site(self):
 		idx = self.siteList.GetFirstSelected()
@@ -621,6 +792,9 @@ class MainDialog(wx.Dialog):
 
 	def onMoveUp(self, category, url):
 		self.resetAutoCloseTimer()
+		if not self._canMoveSite(category, url):
+			ui.message(_("Moving is available only in Custom order."))
+			return
 		if self.manager.move_up(category, url):
 			self._updateSiteList()
 			self._select_site_by_url(url)
@@ -629,6 +803,9 @@ class MainDialog(wx.Dialog):
 
 	def onMoveDown(self, category, url):
 		self.resetAutoCloseTimer()
+		if not self._canMoveSite(category, url):
+			ui.message(_("Moving is available only in Custom order."))
+			return
 		if self.manager.move_down(category, url):
 			self._updateSiteList()
 			self._select_site_by_url(url)
@@ -798,8 +975,21 @@ class AddSiteDialog(wx.Dialog):
 
 
 class MostVisitedDialog(wx.Dialog):
+	_openInstance = None
+
+	@classmethod
+	def raiseOpenInstance(cls):
+		dialog = cls._openInstance
+		if not dialog:
+			cls._openInstance = None
+			return False
+		bringWindowToFront(dialog)
+		dialog.siteList.SetFocus()
+		return True
+
 	def __init__(self, parent, mostVisitedManager, siteManager):
 		super().__init__(parent, title=_("Most Visited"), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+		MostVisitedDialog._openInstance = self
 		self.mostVisitedManager = mostVisitedManager
 		self.siteManager = siteManager
 		self._initUI()
@@ -814,7 +1004,10 @@ class MostVisitedDialog(wx.Dialog):
 		mainSizer.Add(self.siteList, 1, wx.EXPAND | wx.ALL, 5)
 
 		btnSizer = wx.BoxSizer(wx.HORIZONTAL)
+		self.showPinCheck = wx.CheckBox(self, label=_("Show Pi&n"))
+		self.showPinCheck.SetValue(self.siteManager.get_show_pin())
 		self.exitBtn = wx.Button(self, wx.ID_CLOSE, label=_("E&xit"))
+		btnSizer.Add(self.showPinCheck, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 15)
 		btnSizer.AddStretchSpacer()
 		btnSizer.Add(self.exitBtn, 0)
 		mainSizer.Add(btnSizer, 0, wx.ALIGN_CENTER | wx.ALL, 5)
@@ -827,15 +1020,33 @@ class MostVisitedDialog(wx.Dialog):
 		self.siteList.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.onOpen)
 		self.siteList.Bind(wx.EVT_CONTEXT_MENU, self.onContextMenu)
 		self.siteList.Bind(wx.EVT_KEY_DOWN, self.onKeyDown)
+		self.showPinCheck.Bind(wx.EVT_CHECKBOX, self.onShowPinChanged)
 		self.exitBtn.Bind(wx.EVT_BUTTON, lambda e: self.Close())
 		self.Bind(wx.EVT_CHAR_HOOK, self.onCharHook)
+		self.Bind(wx.EVT_CLOSE, self.onClose)
+
+	def onClose(self, evt):
+		if MostVisitedDialog._openInstance is self:
+			MostVisitedDialog._openInstance = None
+		self.Destroy()
+
+	def onShowPinChanged(self, evt):
+		self.siteManager.set_show_pin(self.showPinCheck.GetValue())
+		site = self._get_selected()
+		self._populateList()
+		if site:
+			self._select_by_url(site['url'])
 
 	def _populateList(self):
 		self.siteList.DeleteAllItems()
 		sites = self.mostVisitedManager.get_ordered_most_visited(self.siteManager)
 		self.current_sites = sites
+		showPin = self.showPinCheck.GetValue()
 		for i, site in enumerate(sites):
-			self.siteList.InsertItem(i, site['display_name'])
+			label = site['display_name']
+			if showPin and self.mostVisitedManager.is_pinned(site['url']):
+				label = f"{label}, {_('pin')}"
+			self.siteList.InsertItem(i, label)
 			self.siteList.SetItemData(i, i)
 		if self.siteList.GetItemCount() > 0:
 			self.siteList.Select(0)
@@ -861,7 +1072,22 @@ class MostVisitedDialog(wx.Dialog):
 			open_with_default_browser(url)
 		except Exception as e:
 			wx.MessageBox(_("Failed to open URL: {}").format(str(e)), _("Error"), wx.OK | wx.ICON_ERROR)
-		self.Close()
+
+	def onOpenAll(self):
+		pinnedUrls = [site['url'] for site in self.current_sites if self.mostVisitedManager.is_pinned(site['url'])]
+		safeUrls = [url for url in pinnedUrls if urllib.parse.urlparse(url).scheme in ('http', 'https', 'file')]
+		if not safeUrls:
+			ui.message(_("No pinned sites"))
+			return
+		for index, url in enumerate(safeUrls):
+			self.mostVisitedManager.add_visit(url)
+			try:
+				if index == 0:
+					open_with_default_browser(url)
+				else:
+					os.startfile(url)
+			except Exception as e:
+				log.error(f"Open all failed for {url}: {e}")
 
 	def onContextMenu(self, evt):
 		site = self._get_selected()
@@ -870,14 +1096,16 @@ class MostVisitedDialog(wx.Dialog):
 		url = site['url']
 		isPinned = self.mostVisitedManager.is_pinned(url)
 		menu = wx.Menu()
-		pinItem = menu.Append(wx.ID_ANY, _("&Unpin") if isPinned else _("&Pin"))
+		pinItem = menu.Append(wx.ID_ANY, _("Unpin (Alt+P)") if isPinned else _("Pin (Alt+P)"))
 		self.Bind(wx.EVT_MENU, lambda e: self.onTogglePin(url), pinItem)
-		upItem = menu.Append(wx.ID_ANY, _("Move &Up"))
-		downItem = menu.Append(wx.ID_ANY, _("Move &Down"))
+		upItem = menu.Append(wx.ID_ANY, _("Move Up (Shift+Up Arrow)"))
+		downItem = menu.Append(wx.ID_ANY, _("Move Down (Shift+Down Arrow)"))
 		self.Bind(wx.EVT_MENU, lambda e: self.onMoveUp(url), upItem)
 		self.Bind(wx.EVT_MENU, lambda e: self.onMoveDown(url), downItem)
+		openAllItem = menu.Append(wx.ID_ANY, _("Open all (Alt+O)"))
+		self.Bind(wx.EVT_MENU, lambda e: self.onOpenAll(), openAllItem)
 		menu.AppendSeparator()
-		removeItem = menu.Append(wx.ID_ANY, _("&Remove from history"))
+		removeItem = menu.Append(wx.ID_ANY, _("Remove from history (Alt+D)"))
 		clearItem = menu.Append(wx.ID_ANY, _("&Clear"))
 		self.Bind(wx.EVT_MENU, lambda e: self.onRemove(url), removeItem)
 		self.Bind(wx.EVT_MENU, lambda e: self.onClear(), clearItem)
@@ -919,18 +1147,49 @@ class MostVisitedDialog(wx.Dialog):
 				return
 
 	def onKeyDown(self, evt):
-		if evt.GetKeyCode() == wx.WXK_DELETE:
+		key = evt.GetKeyCode()
+		if key == wx.WXK_DELETE:
 			site = self._get_selected()
 			if site:
 				self.onRemove(site['url'])
+		elif evt.GetModifiers() == wx.MOD_SHIFT and key in (wx.WXK_UP, wx.WXK_DOWN):
+			site = self._get_selected()
+			if site:
+				if key == wx.WXK_UP:
+					self.onMoveUp(site['url'])
+				else:
+					self.onMoveDown(site['url'])
 		else:
 			evt.Skip()
 
+	def _toggleShowPin(self):
+		self.showPinCheck.SetValue(not self.showPinCheck.GetValue())
+		self.onShowPinChanged(None)
+		ui.message(_("Show Pin checked") if self.showPinCheck.GetValue() else _("Show Pin not checked"))
+
 	def onCharHook(self, evt):
-		if evt.GetKeyCode() == wx.WXK_ESCAPE:
+		keyCode = evt.GetKeyCode()
+		if keyCode == wx.WXK_ESCAPE:
 			self.Close()
-		else:
+			return
+		if evt.GetModifiers() != wx.MOD_ALT:
 			evt.Skip()
+			return
+		if keyCode == ord(SHORTCUT_KEYS["showPin"]):
+			self._toggleShowPin()
+			return
+		if keyCode == ord(SHORTCUT_KEYS["openAll"]) and wx.Window.FindFocus() is self.siteList:
+			self.onOpenAll()
+			return
+		site = self._get_selected()
+		if site and wx.Window.FindFocus() is self.siteList:
+			if keyCode == ord(SHORTCUT_KEYS["pin"]):
+				self.onTogglePin(site['url'])
+				return
+			if keyCode == ord(SHORTCUT_KEYS["delete"]):
+				self.onRemove(site['url'])
+				return
+		evt.Skip()
 
 
 class SearchDialog(wx.Dialog):

@@ -7,6 +7,8 @@ import uuid
 import globalVars
 from logHandler import log
 
+SORT_MODES = ("CUSTOM", "UPPERCASE", "LOWERCASE")
+
 class SiteManager:
 	def __init__(self):
 		self.dataDir = os.path.join(globalVars.appArgs.configPath, "ChaiChaimee", "AbsoluteSite")
@@ -165,6 +167,32 @@ class SiteManager:
 			self.prefs["last_category"] = category
 			self.save_prefs()
 
+	def get_show_paths(self):
+		return self.prefs.get("show_paths", False) is True
+
+	def set_show_paths(self, value):
+		self.prefs["show_paths"] = bool(value)
+		self.save_prefs()
+
+	def get_show_pin(self):
+		return self.prefs.get("show_pin", True) is not False
+
+	def set_show_pin(self, value):
+		self.prefs["show_pin"] = bool(value)
+		self.save_prefs()
+
+	def get_sort_mode(self):
+		mode = self.prefs.get("sort_mode", "CUSTOM")
+		if mode not in SORT_MODES:
+			return "CUSTOM"
+		return mode
+
+	def set_sort_mode(self, mode):
+		if mode not in SORT_MODES:
+			return
+		self.prefs["sort_mode"] = mode
+		self.save_prefs()
+
 	def get_category_browser(self, category):
 		return self.prefs.get("category_browser", {}).get(category, "Default")
 
@@ -211,13 +239,20 @@ class SiteManager:
 				seen_ids.add(site_id)
 
 		unpinned_ids = [sid for sid in ordered_ids if sid not in pinned_ids]
-		unpinned_ids.sort(key=lambda sid: site_map[sid][0].lower())
 
 		final_ids = [sid for sid in ordered_ids if sid in pinned_ids] + unpinned_ids
-		self.order[category] = final_ids
-		self.save_order()
+		if final_ids != self.order.get(category):
+			self.order[category] = final_ids
+			self.save_order()
 
-		return [site_map[sid] for sid in final_ids]
+		sortMode = self.get_sort_mode()
+		if sortMode == "CUSTOM":
+			return [site_map[sid] for sid in final_ids]
+
+		pinnedPart = [sid for sid in final_ids if sid in pinned_ids]
+		unpinnedPart = [sid for sid in final_ids if sid not in pinned_ids]
+		unpinnedPart.sort(key=lambda sid: site_map[sid][0].casefold(), reverse=(sortMode == "LOWERCASE"))
+		return [site_map[sid] for sid in pinnedPart + unpinnedPart]
 
 	def _reorder_category(self, category):
 		if category not in self.data:
@@ -227,9 +262,9 @@ class SiteManager:
 		pinned_ids = self.pinned.get(category, set())
 		current_order = self.order.get(category, [])
 		preserved = [sid for sid in current_order if sid in site_ids and sid in pinned_ids]
-		remaining = [sid for sid in site_ids if sid not in pinned_ids]
-		remaining.sort(key=lambda sid: self._get_site_name_by_id(category, sid).lower())
-		new_order = preserved + remaining
+		knownUnpinned = [sid for sid in current_order if sid in site_ids and sid not in pinned_ids]
+		newUnpinned = [sid for sid in site_ids if sid not in pinned_ids and sid not in knownUnpinned]
+		new_order = preserved + knownUnpinned + newUnpinned
 		if new_order != current_order:
 			self.order[category] = new_order
 			self.save_order()

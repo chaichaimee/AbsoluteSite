@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: AbsoluteSite 2026.11.0\n"
+"Project-Id-Version: AbsoluteSite 2027.1.0\n"
 "Report-Msgid-Bugs-To: chaicm75@gmail.com\n"
-"POT-Creation-Date: 2026-10-29 15:53+0700\n"
+"POT-Creation-Date: 2026-12-21 15:20+0700\n"
 "PO-Revision-Date: \n"
 "Last-Translator: chaiBot and Malee Yamazaki\n"
 "Language-Team: Arabic\n"
@@ -12,116 +12,96 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: ChaiBot Addon\n"
 
-#: gui.py:278
-#: gui.py:387
-#: gui.py:697
+#: gui.py:874
 msgid "&Add Category"
 msgstr "إ&ضافة فئة"
 
-#: gui.py:275
+#: gui.py:327
 msgid "&Add Site"
 msgstr "إ&ضافة موقع"
 
-#: gui.py:715
-#: gui.py:964
+#: gui.py:892
+#: gui.py:1223
 msgid "&Cancel"
 msgstr "إ&لغاء"
 
-#: gui.py:881
+#: gui.py:1109
 msgid "&Clear"
 msgstr "&مسح"
 
-#: gui.py:475
-msgid "&Delete"
-msgstr "&حذف"
-
-#: gui.py:389
-msgid "&Delete Category"
-msgstr "ح&ذف الفئة"
-
-#: gui.py:277
+#: gui.py:329
 msgid "&Delete Site"
 msgstr "حذف ال&موقع"
 
-#: gui.py:474
-msgid "&Edit"
-msgstr "ت&عديل"
-
-#: gui.py:279
-#: gui.py:388
-msgid "&Edit Category"
-msgstr "تعدي&ل الفئة"
-
-#: gui.py:276
+#: gui.py:328
 msgid "&Edit Site"
 msgstr "تعدي&ل الموقع"
 
-#: gui.py:495
+#: gui.py:630
 msgid "&Move to category"
 msgstr "ن&قل إلى فئة"
 
-#: gui.py:487
+#: gui.py:622
 msgid "&Open with"
 msgstr "ف&تح باستخدام"
 
-#: gui.py:873
-msgid "&Pin"
-msgstr "تبيي&ت"
-
-#: gui.py:468
-msgid "&Pin to top"
-msgstr "تثبي&ت في الأعلى"
-
-#: gui.py:880
-msgid "&Remove from history"
-msgstr "إ&زالة من السجل"
-
-#: gui.py:714
+#: gui.py:891
 msgid "&Save"
 msgstr "ح&فظ"
 
-#: gui.py:963
+#: gui.py:1222
 msgid "&Search"
 msgstr "ب&حث"
 
-#: gui.py:466
-#: gui.py:873
-msgid "&Unpin"
-msgstr "إ&لغاء التثبيت"
+#: gui.py:315
+msgid "&Sort order:"
+msgstr "&ترتيب التفرز:"
 
-#: gui.py:784
+#: gui.py:961
 msgid "A site with this URL already exists in the target category."
 msgstr "يوجد موقع بهذا العنوان بالفعل في الفئة المستهدفة."
 
-#: gui.py:788
+#: gui.py:965
 msgid "A site with this URL already exists in this category."
 msgstr "يوجد موقع بهذا العنوان بالفعل في هذه الفئة."
 
 #: __init__.py:23
 #: __init__.py:100
-#: __init__.py:133
-#: gui.py:219
+#: __init__.py:134
+#: gui.py:250
 msgid "Absolute Site"
 msgstr "الموقع المطلق"
 
-#: gui.py:599
-#: gui.py:752
+#: gui.py:330
+msgid "Add &Category"
+msgstr "إضافة &فئة"
+
+#: gui.py:770
+#: gui.py:929
 msgid "Add Category"
 msgstr "إضافة فئة"
 
-#: gui.py:667
+#: gui.py:519
+msgid "Add Category (Alt+C)"
+msgstr "إضافة فئة (Alt+C)"
+
+#: gui.py:844
 msgid "Add New Site"
 msgstr "إضافة موقع جديد"
 
-#: gui.py:590
+#: gui.py:761
 msgid "Are you sure you want to delete '{}'?"
 msgstr "هل أنت تأكد من أنك تريد حذف '{}'؟"
 
-#: gui.py:439
+#: gui.py:571
 msgid "Are you sure you want to delete category '{}' and all its sites?"
 msgstr "هل أنت تأكد من أنك تريد حذف الفئة '{}' وجميع مواقعها؟"
 
-#: gui.py:956
+#: gui.py:316
+msgid "Ascending, a-z"
+msgstr "تصاعدي، أ-ي"
+
+#: gui.py:1215
 msgid "Browser:"
 msgstr "المتصفح:"
 
@@ -129,204 +109,287 @@ msgstr "المتصفح:"
 msgid "Cannot capture URL. Make sure you are in a browser."
 msgstr "تعذر التقاط عنوان URL. تأكد من أنك تعمل داخل متصفح."
 
-#: gui.py:636
+#: gui.py:813
 msgid "Cannot move down."
 msgstr "لا يمكن التحريك لأسفل."
 
-#: gui.py:628
+#: gui.py:802
 msgid "Cannot move up."
 msgstr "لا يمكن التحريك لأعلى."
 
-#: gui.py:428
+#: gui.py:560
 msgid "Category '{}' already exists or invalid."
 msgstr "الفئة '{}' موجودة بالفعل أو غير صالحة."
 
-#: gui.py:257
+#: gui.py:288
 msgid "Category Browser:"
 msgstr "متصفح الفئات:"
 
-#: gui.py:609
+#: gui.py:780
 msgid "Category already exists or invalid."
 msgstr "الفئة موجودة بالفعل أو غير صالحة."
 
-#: gui.py:760
+#: gui.py:937
 msgid "Category already exists."
 msgstr "الفئة موجودة بالفعل."
 
-#: gui.py:414
+#: gui.py:546
 msgid "Category name cannot be empty."
 msgstr "لا يمكن أن يكون اسم الفئة فارغاً."
 
-#: gui.py:260
-#: gui.py:694
+#: gui.py:291
+#: gui.py:871
 msgid "Category:"
 msgstr "الفئة:"
 
-#: gui.py:440
-#: gui.py:591
+#: gui.py:572
+#: gui.py:762
 msgid "Confirm Delete"
 msgstr "تأكيد الحذف"
 
-#: gui.py:774
+#: gui.py:431
+msgid "Copy &URL"
+msgstr "نسخ عنوان &URL"
+
+#: gui.py:316
+msgid "Custom order"
+msgstr "ترتيب مخصص"
+
+#: gui.py:610
+msgid "Delete (Alt+D)"
+msgstr "حذف (Alt+D)"
+
+#: gui.py:521
+msgid "Delete Category"
+msgstr "حذف الفئة"
+
+#: gui.py:316
+msgid "Descending z-a"
+msgstr "تنازلي، ي-أ"
+
+#: gui.py:951
 msgid "Display name cannot be empty."
 msgstr "لا يمكن أن يكون الاسم المعروض فارغاً."
 
-#: gui.py:702
+#: gui.py:879
 msgid "Display name:"
 msgstr "الاسم المعروض:"
 
-#: gui.py:280
-#: gui.py:817
+#: gui.py:332
+#: gui.py:1009
 msgid "E&xit"
 msgstr "إ&غلاق"
 
-#: gui.py:410
+#: gui.py:609
+msgid "Edit (Alt+E)"
+msgstr "تحرير (Alt+E)"
+
+#: gui.py:331
+msgid "Edit Ca&tegory"
+msgstr "تحرير ال&فئة"
+
+#: gui.py:542
 msgid "Edit Category"
 msgstr "تعديل الفئة"
 
-#: gui.py:667
+#: gui.py:520
+msgid "Edit Category (Alt+T)"
+msgstr "تحرير الفئة (Alt+T)"
+
+#: gui.py:844
 msgid "Edit Site"
 msgstr "تعديل الموقع"
 
-#: gui.py:599
-#: gui.py:752
+#: gui.py:770
+#: gui.py:929
 msgid "Enter new category name:"
 msgstr "أدخل اسم الفئة الجديد:"
 
-#: gui.py:410
+#: gui.py:542
 msgid "Enter new name for category '{}':"
 msgstr "أدخل اسماً جديداً للفئة '{}':"
 
-#: gui.py:154
-#: gui.py:407
-#: gui.py:414
-#: gui.py:428
-#: gui.py:436
-#: gui.py:450
-#: gui.py:540
-#: gui.py:551
-#: gui.py:559
-#: gui.py:609
-#: gui.py:654
-#: gui.py:760
-#: gui.py:766
-#: gui.py:770
-#: gui.py:774
-#: gui.py:784
-#: gui.py:788
-#: gui.py:857
-#: gui.py:863
-#: gui.py:1002
+#: gui.py:168
+#: gui.py:539
+#: gui.py:546
+#: gui.py:560
+#: gui.py:568
+#: gui.py:582
+#: gui.py:711
+#: gui.py:722
+#: gui.py:730
+#: gui.py:780
+#: gui.py:831
+#: gui.py:937
+#: gui.py:943
+#: gui.py:947
+#: gui.py:951
+#: gui.py:961
+#: gui.py:965
+#: gui.py:1068
+#: gui.py:1074
+#: gui.py:1261
 msgid "Error"
 msgstr "خطأ"
 
-#: gui.py:450
+#: gui.py:582
 msgid "Failed to delete category."
 msgstr "فشل حذف الفئة."
 
-#: gui.py:654
+#: gui.py:831
 msgid "Failed to move site. It may already exist in the target category."
 msgstr "فشل نقل الموقع. قد يكون موجوداً بالفعل في الفئة المستهدفة."
 
-#: gui.py:154
+#: gui.py:168
 msgid "Failed to open URL with browser: {}"
 msgstr "فشل فتح عنوان URL باستخدام المتصفح: {}"
 
-#: gui.py:551
-#: gui.py:863
+#: gui.py:722
+#: gui.py:1074
 msgid "Failed to open URL: {}"
 msgstr "فشل فتح عنوان URL: {}"
 
-#: gui.py:204
+#: gui.py:218
 msgid "Maximized"
 msgstr "مكبر"
 
-#: gui.py:802
+#: gui.py:991
 msgid "Most Visited"
 msgstr "الأكثر زيارة"
 
-#: gui.py:472
-#: gui.py:876
-msgid "Move &Down"
-msgstr "تحريك لأس&فل"
+#: gui.py:605
+#: gui.py:1102
+msgid "Move Down (Shift+Down Arrow)"
+msgstr "التحريك لأسفل (Shift+Down Arrow)"
 
-#: gui.py:471
-#: gui.py:875
-msgid "Move &Up"
-msgstr "تحريك لأ&على"
+#: gui.py:604
+#: gui.py:1101
+msgid "Move Up (Shift+Up Arrow)"
+msgstr "التحريك لأعلى (Shift+Up Arrow)"
 
-#: gui.py:266
-#: gui.py:813
+#: gui.py:796
+#: gui.py:807
+msgid "Moving is available only in Custom order."
+msgstr "الن"
+
+#: gui.py:297
+#: gui.py:1003
 msgid "Name"
 msgstr "الاسم"
 
-#: gui.py:485
+#: gui.py:620
 msgid "No browsers found"
 msgstr "لم يتم العثور على متصفحات"
 
-#: gui.py:407
-#: gui.py:436
+#: gui.py:539
+#: gui.py:568
 msgid "No category selected."
 msgstr "لم يتم تحديد أي فئة."
+
+#: gui.py:1080
+msgid "No pinned sites"
+msgstr "لا توجد مواقع مثبتة"
 
 #: __init__.py:98
 msgid "Open Absolute Site manager (single tap), Add new site (double tap), or Most Visited (triple tap)"
 msgstr "فتح مدير Absolute Site (ضغط واحدة)، إضافة موقع جديد (ضغطتان)، أو الأكثر زيارة (สาม ضغطات)"
 
-#: gui.py:1002
+#: gui.py:1105
+msgid "Open all (Alt+O)"
+msgstr "فتح الكل (Alt+O)"
+
+#: gui.py:600
+#: gui.py:1099
+msgid "Pin (Alt+P)"
+msgstr "تثبيت (Alt+P)"
+
+#: gui.py:1261
 msgid "Please enter a search query."
 msgstr "يرجى إدخال عبارة البحث."
 
-#: gui.py:559
+#: gui.py:730
 msgid "Please select a category first."
 msgstr "يرجى تحديد فئة أولاً."
 
-#: gui.py:766
+#: gui.py:943
 msgid "Please select or add a category."
 msgstr "يرجى تحديد فئة أو إضافتها."
 
-#: gui.py:949
+#: gui.py:1108
+msgid "Remove from history (Alt+D)"
+msgstr "إزالة من السجل (Alt+D)"
+
+#: gui.py:308
+msgid "S&how paths"
+msgstr "إ&ظهار المسارات"
+
+#: gui.py:1208
 msgid "Search query:"
 msgstr "عبارة البحث:"
 
-#: __init__.py:131
+#: __init__.py:132
 msgid "Search the web via Google"
 msgstr "البحث في الويب عبر Google"
 
-#: gui.py:270
-msgid "Show paths"
-msgstr "إظهار المسارات"
+#: gui.py:313
+#: gui.py:1007
+msgid "Show Pi&n"
+msgstr "إظهار الدبوس (&n)"
 
-#: gui.py:708
+#: gui.py:663
+#: gui.py:1168
+msgid "Show Pin checked"
+msgstr "إظهار الدبوس مُحدد"
+
+#: gui.py:663
+#: gui.py:1168
+msgid "Show Pin not checked"
+msgstr "إظهار الدبوس غير مُحدد"
+
+#: gui.py:302
+msgid "Site &URL:"
+msgstr "عنوان &URL للموقع:"
+
+#: gui.py:885
 msgid "Site URL:"
 msgstr "عنوان URL للموقع:"
 
-#: gui.py:267
+#: gui.py:298
 msgid "URL"
 msgstr "عنوان URL"
 
-#: gui.py:770
+#: gui.py:947
 msgid "URL cannot be empty."
 msgstr "لا يمكن أن يكون عنوان URL فارغاً."
 
-#: gui.py:149
-#: gui.py:540
-#: gui.py:857
+#: gui.py:439
+msgid "URL copied"
+msgstr "تم نسخ عنوان URL"
+
+#: gui.py:598
+#: gui.py:1099
+msgid "Unpin (Alt+P)"
+msgstr "إلغاء التثبيت (Alt+P)"
+
+#: gui.py:163
+#: gui.py:711
+#: gui.py:1068
 msgid "Unsafe URL scheme blocked."
 msgstr "تم حظر مخطط URL غير الآمن."
 
-#: gui.py:938
+#: gui.py:1197
 msgid "Web Search"
 msgstr "البحث في الويب"
 
-#: gui.py:981
+#: gui.py:1240
 msgid "default"
 msgstr "الافتراضي"
 
-#: gui.py:373
+#: gui.py:385
+#: gui.py:1048
+msgid "pin"
+msgstr "دبوس"
+
+#: gui.py:505
 msgid "{browser} not found. Opening with default browser instead."
 msgstr "لم يتم العثور على {browser}. سيتم الفتح باستخدام المتصفح الافتراضي بدلاً من ذلك."
-
-#: gui.py:327
-msgid "{name}; URL: {url}"
-msgstr "{name}؛ URL: {url}"

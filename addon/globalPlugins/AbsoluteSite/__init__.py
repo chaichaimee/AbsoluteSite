@@ -1,5 +1,5 @@
 # __init__.py
-# Copyright (C) 2026 Chai Chaimee
+# Copyright (C) 2027 Chai Chaimee
 # Licensed under GNU General Public License. See COPYING.txt for details.
 
 import addonHandler
@@ -121,7 +121,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					else:
 						nvdaGui.mainFrame.popupSettingsDialog(AddSiteDialog, self.manager, current_url)
 				elif self._tap_count >= 3:
-					nvdaGui.mainFrame.popupSettingsDialog(MostVisitedDialog, self.mostVisitedManager, self.manager)
+					if not MostVisitedDialog.raiseOpenInstance():
+						nvdaGui.mainFrame.popupSettingsDialog(MostVisitedDialog, self.mostVisitedManager, self.manager)
 			finally:
 				self._tap_count = 0
 
